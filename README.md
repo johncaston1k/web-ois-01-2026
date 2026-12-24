@@ -1,9 +1,16 @@
-# Веб-ориентированные информационные системы
+# Практика 3. Запросы и ограничения PostgreSQL
 
-Каждая практическая работа находится в отдельной ветке.
+[Условие](docs-hw/homework-03.md) · [Отчёт](docs/hw-03.md) · [Проверки](https://github.com/johncaston1k/web-ois-01-2026/actions?query=branch%3Ahw-03)
 
-| Работа | Материалы |
-|---|---|
-| [№ 1. Справочники клубов и аудиторий](https://github.com/johncaston1k/web-ois-01-2026/tree/hw-01) | [Техническое задание](https://github.com/johncaston1k/web-ois-01-2026/blob/hw-01/tz.md) · [Код API](https://github.com/johncaston1k/web-ois-01-2026/blob/hw-01/api/app/main.py) |
+Проверка рассчитана на пустую учебную базу.
 
-[Материалы курса](https://github.com/konstantinakseonovtgu/web-ois-01-2026/tree/dev/docs-hw)
+## Команды проверки
+
+В чистом окружении с Docker Compose и Python 3 выполните из корня проекта следующие команды.
+
+```bash
+test -f .env || cp .env.example .env
+docker compose up -d --wait db
+docker compose exec -T db psql -U webois -d webois -v ON_ERROR_STOP=1 -f /db/schema.sql -f /db/seed.sql
+python3 db/check.py
+```

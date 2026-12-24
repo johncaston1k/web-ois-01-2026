@@ -1,0 +1,22 @@
+name: hw-03
+on:
+  push:
+    branches: [hw-03]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Проверка решения
+        run: |
+          test -f .env || cp .env.example .env
+          docker compose up -d --wait db
+          docker compose exec -T db psql -U webois -d webois -v ON_ERROR_STOP=1 -f /db/schema.sql -f /db/seed.sql
+          python3 db/check.py
+      - if: failure()
+        run: docker compose logs --tail 60
