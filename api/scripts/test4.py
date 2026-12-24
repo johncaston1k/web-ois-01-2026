@@ -4,7 +4,7 @@ from app.models import Event, Registration
 from sqlalchemy import select
 from datetime import datetime, timedelta, timezone
 
-c = httpx.Client(base_url="http://localhost:8000/api/events/")
+c = httpx.Client(follow_redirects=True, base_url="http://localhost:8000/api/events/")
 assert [e["free_seats"] for e in c.get("?size=20").json()["items"]] == [38,63,1]
 assert c.get("1").json()["free_seats"] == 38
 url = "1/registrations/4"

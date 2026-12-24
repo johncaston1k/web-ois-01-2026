@@ -19,9 +19,6 @@ jobs:
           echo SQL_ECHO=1 >> .env
           docker compose up -d --build api
           make migrate
-          make migration m="add tags"
-          cat api/migrations/versions/*add_tags.py
-          make migrate
           make db-seed
           curl -fsS --retry 20 --retry-delay 2 --retry-all-errors localhost:8000/openapi.json >/dev/null
           docker compose exec -T api python -m scripts.test4

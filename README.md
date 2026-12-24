@@ -2,7 +2,7 @@
 
 [Условие](docs-hw/homework-04.md) · [Отчёт](docs/hw-04.md) · [Проверки](https://github.com/johncaston1k/web-ois-01-2026/actions?query=branch%3Ahw-04)
 
-
+Используйте чистую тестовую БД. Проверка отката удаляет таблицы тегов вместе с их содержимым.
 
 ## Команды проверки
 
@@ -13,9 +13,6 @@ test -f .env || cp .env.example .env
 docker compose up -d --wait db
 echo SQL_ECHO=1 >> .env
 docker compose up -d --build api
-make migrate
-make migration m="add tags"
-cat api/migrations/versions/*add_tags.py
 make migrate
 make db-seed
 curl -fsS --retry 20 --retry-delay 2 --retry-all-errors localhost:8000/openapi.json >/dev/null

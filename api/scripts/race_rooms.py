@@ -5,7 +5,7 @@ import httpx
 
 
 async def main():
-    async with httpx.AsyncClient(base_url="http://localhost:8000/api/events", timeout=15) as client:
+    async with httpx.AsyncClient(follow_redirects=True, base_url="http://localhost:8000/api/events", timeout=15) as client:
         for i in range(3):
             start = datetime.now(timezone.utc) + timedelta(days=30+i)
             body = dict(club_id=1, room_id=1, capacity=10, starts_at=start.isoformat(),
