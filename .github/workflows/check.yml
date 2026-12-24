@@ -1,0 +1,33 @@
+name: hw-06
+on:
+  push:
+    branches: [hw-06]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Проверка решения
+        run: |
+          test -f .env || cp .env.example .env
+          docker compose up -d --wait db
+          docker compose up -d --build api
+          make migrate
+          make db-seed
+          curl -fsS --retry 20 --retry-delay 2 --retry-all-errors localhost:8000/openapi.json >/dev/null
+          docker compose up -d --build web
+          curl -fsS --retry 40 --retry-all-errors --retry-delay 2 http://localhost:3000/ >/dev/null
+          npm install --prefix /tmp/web-check playwright
+          export NODE_PATH=/tmp/web-check/node_modules
+          curl -s -o /dev/null -w 'Guest HTTP %{http_code}\n' localhost:3000/events/4
+          bash measure.sh
+          docker compose restart web
+          curl -fsS --retry 35 --retry-all-errors --retry-delay 2 http://localhost:3000/ >/dev/null
+          node check.cjs
+      - if: failure()
+        run: docker compose logs --tail 60
