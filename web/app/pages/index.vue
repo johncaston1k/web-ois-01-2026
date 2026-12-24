@@ -31,8 +31,8 @@ const pages = computed(() => Math.ceil((afisha.value?.total ?? 0) / PAGE_SIZE))
 
 function afishaLink(club?: number, toPage = 1, seven = week.value) {
   const query: Record<string, string> = {}
-  if (seven) query.days = "7"
   if (club) query.club = String(club)
+  if (seven) query.days = "7"
   if (toPage > 1) query.page = String(toPage)
   return { path: '/', query }
 }

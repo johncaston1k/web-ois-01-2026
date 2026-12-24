@@ -37,7 +37,7 @@ async function main() {
     const p = await browser.newPage()
     await p.goto(site+'/?club=1')
     await p.getByText('Ближайшие 7 дней').click()
-    await p.waitForURL(/club=1&days=7/)
+    await p.waitForURL(u => u.searchParams.get("club")==="1" && u.searchParams.get("days")==="7")
     const html = await (await p.request.get(site+'/?days=7')).text()
     assert.equal((html.match(/class="card"/g)||[]).length,3)
     const club = await p.request.get(site+'/clubs/chess')
