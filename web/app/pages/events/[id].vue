@@ -30,7 +30,7 @@ if (import.meta.client) {
   watch([() => event.value?.id, active], ([id, enabled], _, cleanup) => {
     count.value = null
     if (!enabled || !id) return
-    const stream = new EventSource('/api/live/events/' + id + '/viewers')
+    const stream = new EventSource('/stream/events/' + id + '/viewers')
     stream.addEventListener('viewers', msg => { count.value = JSON.parse(msg.data).count })
     cleanup(() => stream.close())
   }, { immediate: true })

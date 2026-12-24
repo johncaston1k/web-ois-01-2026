@@ -19,7 +19,7 @@ export default defineNuxtPlugin(() => {
   function start() {
     active.value = true
     if (source && source.readyState !== EventSource.CLOSED) return
-    const stream = new EventSource('/api/live/seats')
+    const stream = new EventSource('/stream/seats')
     source = stream
     function update() {
       if (source === stream) connected.value = stream.readyState === EventSource.OPEN
