@@ -12,10 +12,10 @@ async function main() {
         const data = {email: login+'@web-ois.local', password:'webois-demo'}
         if (login === 'it.club') {
           await page.goto('http://localhost:8000/docs')
-          const op = page.locator('.opblock').filter({hasText:'/api/auth/login'}).first()
+          const op = page.locator('.opblock-post').filter({hasText:'/api/auth/login'}).first()
           await op.locator('.opblock-summary').click()
           await op.getByText('Try it out').click()
-          await op.locator('textarea').fill(JSON.stringify(data))
+          await op.locator('textarea').first().fill(JSON.stringify(data))
           const result = page.waitForResponse(r=>r.url().endsWith('/api/auth/login'))
           await op.getByText('Execute',{exact:true}).click()
           assert.equal((await result).status(),201)
