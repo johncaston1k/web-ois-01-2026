@@ -1,0 +1,21 @@
+name: hw-02
+on:
+  push:
+    branches: [hw-02]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Проверка решения
+        run: |
+          docker compose up -d --build
+          curl -fsS --retry 15 --retry-all-errors --retry-delay 2 http://localhost:8000/openapi.json >/dev/null
+          docker compose exec -T api python - < check.py
+      - if: failure()
+        run: docker compose logs --tail 60
