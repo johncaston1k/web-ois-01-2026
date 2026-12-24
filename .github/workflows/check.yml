@@ -1,0 +1,35 @@
+name: hw-04
+on:
+  push:
+    branches: [hw-04]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Проверка решения
+        run: |
+          test -f .env || cp .env.example .env
+          docker compose up -d --wait db
+          echo SQL_ECHO=1 >> .env
+          docker compose up -d --build api
+          make migrate
+          make migration m="add tags"
+          cat api/migrations/versions/*add_tags.py
+          make migrate
+          make db-seed
+          curl -fsS --retry 20 --retry-delay 2 --retry-all-errors localhost:8000/openapi.json >/dev/null
+          docker compose exec -T api python -m scripts.test4
+          docker compose exec -T api python scripts/race_rooms.py
+          docker compose exec -T api alembic downgrade -1
+          docker compose exec -T db psql -U webois -Atc "select to_regclass('tags'),to_regclass('event_tags'),count(*) from events"
+          make migrate
+          docker compose exec -T db psql -U webois -Atc "select to_regclass('tags'),to_regclass('event_tags'),count(*) from events"
+          docker compose logs api | grep -E 'Engine SELECT|GET /api/events' | head -15 || true
+      - if: failure()
+        run: docker compose logs --tail 60
