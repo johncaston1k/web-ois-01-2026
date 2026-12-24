@@ -1,9 +1,19 @@
-# Веб-ориентированные информационные системы
+# Веб-ориентированные информационные системы · Практика 1
 
-Каждая практическая работа находится в отдельной ветке.
+[Техническое задание на запись в спортзал](tz.md) · [Условия](docs-hw/homework-01.md)
 
-| Работа | Материалы |
+В программной части расширен API студенческой афиши из [первого занятия](https://github.com/konstantinakseonovtgu/web-ois-01-2026/tree/feature/lesson-01).
+
+## Запуск
+
+В корне ветки `hw-01` при запущенном Docker Desktop выполните `docker compose up --build`. Дождитесь запуска API и откройте [Swagger UI](http://localhost:8000/docs). Для автоматической проверки во втором окне терминала выполните `python3 check_api.py`.
+
+| GET | Ожидаемый результат |
 |---|---|
-| [№ 1. Справочники клубов и аудиторий](https://github.com/johncaston1k/web-ois-01-2026/tree/hw-01) | [Техническое задание](https://github.com/johncaston1k/web-ois-01-2026/blob/hw-01/tz.md) · [Код API](https://github.com/johncaston1k/web-ois-01-2026/blob/hw-01/api/app/main.py) |
+| /api/clubs | 200, три клуба |
+| /api/clubs/1 | 200, IT-клуб |
+| /api/clubs/999 | 404, сообщение в detail |
+| /api/clubs/abc | 422, ошибка типа идентификатора |
+| /api/rooms | 200, аудитории с корпусом и вместимостью |
 
-[Материалы курса](https://github.com/konstantinakseonovtgu/web-ois-01-2026/tree/dev/docs-hw)
+Остановка и удаление контейнера проекта — `docker compose down`.
