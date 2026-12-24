@@ -6,7 +6,10 @@ async function main(){
  try {
   const page = await browser.newPage({baseURL:site})
   page.on('pageerror', e=>console.log(e.message))
+  page.on('response', r=>{if(r.url().includes('/bff/'))console.log(r.url(),r.status())})
   await page.goto('/register?next=/events/1')
+  await page.waitForFunction(()=>document.querySelector('#__nuxt')?.__vue_app__ && !document.querySelector('#__nuxt').__vue_app__.$nuxt?.isHydrating)
+  await page.waitForLoadState('networkidle')
   await page.locator('input[autocomplete=name]').fill('Мария Тестова')
   const mail = page.locator('input[autocomplete=username]')
   const pwd = page.locator('input[type=password]')
@@ -14,7 +17,10 @@ async function main(){
   await pwd.evaluate(el=>el.removeAttribute('minlength'))
   await pwd.fill('short')
   const submit = page.locator('form button')
+  await pwd.evaluate(el=>el.removeAttribute("minlength"))
   await submit.click()
+  await page.waitForTimeout(1200)
+  console.log(await page.locator("form").innerText())
   await page.getByText('Пароль — не короче 15 символов').waitFor()
   await pwd.fill('test-new-long-password')
   await mail.fill('bad')
@@ -50,7 +56,7 @@ async function main(){
       assert.equal(await p.locator('input[type=time]').first().inputValue(),'18:00')
       await p.locator('input[minlength="3"]').fill('Новая лекция')
       await p.getByText('Сохранить',{exact:true}).click()
-      await p.locator('h1').getByText('Новая лекция').waitFor()
+      await p.getByRole('heading',{name:'Новая лекция'}).waitFor()
       console.log('Ирина: список и изменение проверены')
     }
   }

@@ -24,7 +24,9 @@ jobs:
           curl -fsS --retry 40 --retry-all-errors --retry-delay 2 http://localhost:3000/ >/dev/null
           npm install --prefix /tmp/web-check playwright
           export NODE_PATH=/tmp/web-check/node_modules
-          node check.cjs
           bash cache.sh
+          docker compose restart web
+          curl -fsS --retry 30 --retry-all-errors --retry-delay 2 localhost:3000/ >/dev/null
+          node check.cjs
       - if: failure()
         run: docker compose logs --tail 60
