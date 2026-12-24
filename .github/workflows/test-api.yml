@@ -1,0 +1,25 @@
+name: Проверка API
+on:
+  push:
+    branches: [hw-01]
+    paths: ['api/**', 'compose.yaml', 'check_api.py', '.github/workflows/test-api.yml']
+permissions:
+  contents: read
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Запуск сервера
+        run: docker compose up -d --build
+      - name: Swagger и OpenAPI
+        run: |
+          curl -fsS --retry 12 --retry-delay 2 --retry-all-errors http://localhost:8000/docs | grep -i swagger-ui
+          curl -fsS http://localhost:8000/openapi.json | python3 -c 'import json,sys; p=json.load(sys.stdin)["paths"]; assert all("get" in p[k] for k in ["/api/clubs","/api/clubs/{club_id}","/api/rooms"])'
+      - name: HTTP 200, 404 и 422
+        run: python3 check_api.py
+      - if: failure()
+        run: docker compose logs api
